@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>בקרת מכסות ותשובות</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f2f6f6; color: #16282a; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 230px; background: #fff; border-left: 1px solid #e2ecec; padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .logo-icon { width: 42px; height: 42px; background: #0e7c7b; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .logo b { font-size: 18px; display: block; }
+  .logo span { font-size: 12px; color: #6b7f7f; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; color: #33484a; cursor: pointer; }
+  .nav-item:hover { background: #f0f6f6; }
+  .nav-item.active { background: #e2f1f1; color: #0e7c7b; font-weight: 700; }
+  .nav-item .count { margin-right: auto; background: #eef3f3; color: #47605f; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+  .sidebar .spacer { flex: 1; }
+  .help-box { background: #eaf4f4; border-radius: 14px; padding: 14px; font-size: 13px; color: #33595a; line-height: 1.5; }
+  .main { flex: 1; padding: 26px 28px 48px; min-width: 0; }
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-size: 26px; }
+  .subtitle { color: #6b7f7f; font-size: 14px; margin-top: 4px; }
+  .subtitle .dot { color: #2e9e5b; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #dce8e8; border-radius: 12px; padding: 10px 14px; }
+  .search input { border: none; outline: none; font-size: 14px; font-family: inherit; width: 180px; background: transparent; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .card { background: #fff; border: 1px solid #e2ecec; border-radius: 18px; padding: 20px; box-shadow: 0 2px 14px rgba(14,124,123,.05); }
+  .card.done { background: #f0faf3; border-color: #bfe6cd; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .name { font-size: 18px; font-weight: 700; }
+  .card .goal { font-size: 13px; color: #6b7f7f; margin-top: 2px; }
+  .card-icon { width: 46px; height: 46px; border-radius: 14px; background: #e2f1f1; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .card.done .card-icon { background: #d8f2e1; }
+  .card .num { font-size: 38px; font-weight: 700; margin-top: 10px; }
+  .card .num small { font-size: 19px; color: #8aa0a0; font-weight: 600; }
+  .pct { font-size: 14px; font-weight: 700; color: #0e7c7b; }
+  .track { height: 9px; background: #e2ecec; border-radius: 99px; overflow: hidden; margin: 10px 0 14px; }
+  .fill { height: 100%; background: linear-gradient(90deg, #14a3a2, #0e7c7b); border-radius: 99px; transition: width .5s; }
+  .card.done .fill { background: #2e9e5b; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b7f7f; border-top: 1px solid #eef3f3; padding-top: 12px; }
+  .card-foot a { color: #0e7c7b; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .badge-done { color: #1e7a43; font-weight: 700; background: #d8f2e1; padding: 3px 12px; border-radius: 99px; font-size: 13px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: #47605f; margin-top: 8px; flex-wrap: wrap; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+  .panel { background: #fff; border: 1px solid #e2ecec; border-radius: 18px; box-shadow: 0 2px 14px rgba(14,124,123,.05); overflow: hidden; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 20px; border-bottom: 1px solid #eef3f3; }
+  .panel-head h2 { font-size: 19px; display: inline; }
+  .panel-head .count-chip { background: #eef3f3; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; color: #47605f; margin-right: 8px; }
+  .panel-head .sub { font-size: 13px; color: #6b7f7f; margin-top: 3px; }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  select, input[type=date] { border: 1px solid #dce8e8; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; background: #fff; }
+  .btn { padding: 11px 20px; font-size: 14px; font-weight: 700; border-radius: 11px; border: none; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: #0e7c7b; color: #fff; }
+  .btn-light { background: #eef3f3; color: #47605f; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; color: #6b7f7f; font-weight: 700; font-size: 13px; padding: 13px 16px; border-bottom: 1px solid #e2ecec; white-space: nowrap; background: #fbfdfd; }
+  td { padding: 13px 16px; border-bottom: 1px solid #f0f5f5; white-space: nowrap; }
+  tr:hover td { background: #f7fafa; }
+  .chip { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+  .chip-hi { background: #e2f1f1; color: #0e7c7b; }
+  .chip-sec { background: #e6ecfa; color: #3b5bb5; }
+  .chip-edu { background: #e2f4e8; color: #1e7a43; }
+  .chip-freq { background: #eef6f6; color: #33595a; font-weight: 600; }
+  .approved { color: #1e7a43; font-weight: 700; }
+  .icon-btn { background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px 6px; color: #47605f; }
+  .icon-btn.del { color: #b3261e; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; font-size: 13px; color: #6b7f7f; flex-wrap: wrap; gap: 10px; }
+  .pages { display: flex; gap: 6px; }
+  .pages button { min-width: 34px; height: 34px; border: 1px solid #dce8e8; background: #fff; border-radius: 9px; cursor: pointer; font-family: inherit; font-size: 14px; }
+  .pages button.active { background: #0e7c7b; color: #fff; border-color: #0e7c7b; font-weight: 700; }
+  .empty { padding: 48px; text-align: center; color: #6b7f7f; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(18,38,40,.45); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  .modal { background: #fff; border-radius: 18px; max-width: 640px; width: 100%; max-height: 86vh; overflow: auto; padding: 26px; }
+  .modal h3 { font-size: 19px; margin-bottom: 16px; }
+  .kv { display: grid; grid-template-columns: 190px 1fr; gap: 9px 14px; font-size: 14px; }
+  .kv dt { color: #6b7f7f; font-weight: 700; }
+  .kv dd { white-space: pre-wrap; word-break: break-word; }
+  .login { max-width: 380px; margin: 12vh auto 0; text-align: center; }
+  .login h1 { font-size: 22px; margin-bottom: 8px; }
+  .login input { width: 100%; border: 1px solid #dce8e8; border-radius: 11px; padding: 12px 14px; font-size: 15px; font-family: inherit; margin: 16px 0 10px; direction: ltr; text-align: center; }
+  .login .btn { width: 100%; }
+  .login .err { color: #b3261e; font-size: 13px; min-height: 18px; margin-top: 10px; }
+  @media (max-width: 820px) {
+    .sidebar { display: none; }
+    .main { padding: 18px 14px 40px; }
+    .kv { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📊</div>
+      <div><b>SurveyAdmin</b><span>מחקר וסקרים</span></div>
+    </div>
+    <div class="nav-item" onclick="window.scrollTo(0,0)">▦ לוח בקרה</div>
+    <div class="nav-item active">▥ בקרת מכסות</div>
+    <div class="nav-item" onclick="document.getElementById('responsesPanel').scrollIntoView({behavior:'smooth'})">💬 תשובות <span class="count" id="navCount">0</span></div>
+    <div class="nav-item" onclick="exportCsv()">◔ ייצוא נתונים</div>
+    <div class="spacer"></div>
+    <div class="help-box">💡 מגזר שמגיע למכסה נסגר אוטומטית, ומשיבים נוספים ממנו מקבלים הודעת תודה.</div>
+  </aside>
+  <main class="main" id="app"><div class="empty">טוען נתונים...</div></main>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+var API_URL = 'https://script.google.com/macros/s/AKfycbzbqGHOH7HtA-OuIBRO9aLOBEqr7ZanONZvKeSjHOh3vTROVCnpJ7E_XfjYZOFnqSC-MA/exec';
+// המפתח לא כתוב בקוד. הוא מוזן בכניסה, נשמר בדפדפן הזה בלבד ונבדק בשרת.
+var KEY_STORE = 'survey-admin-key';
+var adminKey = '';
+try { adminKey = localStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+
+function callServer(payload, onSuccess, onFailure) {
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+    credentials: 'omit'
+  }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (res) {
+    if (!res || res.error) throw new Error((res && res.error) || 'empty response');
+    return res;
+  }).then(onSuccess, onFailure);
+}
+
+function showLogin(message) {
+  adminKey = ''; data = null;
+  try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+  closeModal();
+  document.getElementById('navCount').textContent = '0';
+  document.getElementById('app').innerHTML = '<form class="card login" onsubmit="login(); return false">' +
+    '<h1>כניסה למסך הניהול</h1><div class="subtitle">הזינו את מפתח הניהול</div>' +
+    '<input type="password" id="keyInput" autocomplete="current-password" aria-label="מפתח ניהול">' +
+    '<button class="btn btn-primary">כניסה</button><div class="err">' + esc(message || '') + '</div></form>';
+  document.getElementById('keyInput').focus();
+}
+function login() {
+  var key = document.getElementById('keyInput').value.trim();
+  if (!key) return;
+  adminKey = key;
+  document.getElementById('app').innerHTML = '<div class="empty">טוען נתונים...</div>';
+  load();
+}
+var data = null;
+var filterSector = '';
+var filterFrom = '', filterTo = '';
+var searchText = '';
+var page = 1;
+var PAGE_SIZE = 10;
+var SECTOR_META = {
+  'הייטק': { icon: '💻', chip: 'chip-hi', color: '#0e7c7b' },
+  'ביטחוני': { icon: '🛡️', chip: 'chip-sec', color: '#3b5bb5' },
+  'חינוכי': { icon: '🎓', chip: 'chip-edu', color: '#2e9e5b' }
+};
+
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function load() {
+  if (!adminKey) { if (!document.getElementById('keyInput')) showLogin(); return; }
+  callServer({ action: 'adminData', key: adminKey },
+    function (res) {
+      if (res.reason === 'bad_key') { showLogin('המפתח שגוי.'); return; }
+      if (!res.ok) { document.getElementById('app').innerHTML = '<div class="empty">שגיאה בטעינת הנתונים.</div>'; return; }
+      try { localStorage.setItem(KEY_STORE, adminKey); } catch (e) {}
+      data = res;
+      document.getElementById('navCount').textContent = data.total;
+      render();
+    },
+    function () {
+      if (data) return; // תקלה רגעית ברענון האוטומטי לא מוחקת את התצוגה
+      document.getElementById('app').innerHTML = '<div class="empty">שגיאת תקשורת, רעננו את הדף.</div>';
+    });
+}
+
+/* אינדקסי עמודות לפי סדר הכותרות בגיליון */
+var COL = { time: 0, consent: 1, sector: 3, age: 4, gender: 5, frequency: 13 };
+
+function filteredRows() {
+  return data.rows.map(function (row, i) { return { row: row, index: i }; })
+    .filter(function (item) {
+      var row = item.row;
+      if (filterSector && row[COL.sector] !== filterSector) return false;
+      var day = String(row[COL.time]).slice(0, 10);
+      if (filterFrom && day < filterFrom) return false;
+      if (filterTo && day > filterTo) return false;
+      if (searchText && row.join(' ').indexOf(searchText) === -1) return false;
+      return true;
+    })
+    .reverse();
+}
+
+function render() {
+  var sectors = Object.keys(data.counts);
+  var totalPct = data.totalQuota ? Math.round(data.total / data.totalQuota * 100) : 0;
+  var html = '';
+
+  html += '<div class="topbar"><div><h1>בקרת מכסות ותשובות</h1>' +
+    '<div class="subtitle"><span class="dot">●</span> סקר שימוש ב-AI בקרב מגזרים שונים · סטטוס: פעיל</div></div>' +
+    '<div class="search">🔍<input type="text" placeholder="חיפוש בתשובות..." value="' + esc(searchText) + '" oninput="searchText=this.value; page=1; renderTable()"></div></div>';
+
+  html += '<div class="cards">';
+  sectors.forEach(function (s) {
+    var c = data.counts[s], pct = Math.min(100, Math.round(c / data.quota * 100)), done = c >= data.quota;
+    var meta = SECTOR_META[s] || { icon: '📌' };
+    html += '<div class="card' + (done ? ' done' : '') + '">' +
+      '<div class="card-head"><div><div class="name">' + esc(s) + '</div>' +
+      '<div class="goal">יעד גיוס: ' + data.quota + ' תשובות</div></div>' +
+      '<div class="card-icon">' + meta.icon + '</div></div>' +
+      '<div class="num">' + c + '<small>/' + data.quota + '</small></div>' +
+      (done ? '<span class="badge-done">✓ הושלם</span>' : '<span class="pct">' + pct + '%</span>') +
+      '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="card-foot"><span>' + (done ? '🔒 המכסה נסגרה' : 'נותרו ' + (data.quota - c) + ' תשובות') + '</span>' +
+      '<a onclick="filterBySector(\'' + esc(s) + '\')">לצפייה בפילוח ←</a></div></div>';
+  });
+
+  html += '<div class="card"><div class="card-head"><div><div class="name">סך הכול</div>' +
+    '<div class="goal">כל המגזרים</div></div><div class="card-icon">◎</div></div>' +
+    '<div class="num">' + data.total + '<small>/' + data.totalQuota + '</small></div>' +
+    '<span class="pct">' + totalPct + '%</span>' +
+    '<div class="track"><div class="fill" style="width:' + totalPct + '%"></div></div>' +
+    '<div class="legend">' + sectors.map(function (s) {
+      return '<span><i style="background:' + (SECTOR_META[s] || {}).color + '"></i>' + esc(s) + ' ' + data.counts[s] + '</span>';
+    }).join('') + '</div></div>';
+  html += '</div>';
+
+  html += '<div class="panel" id="responsesPanel"><div class="panel-head">' +
+    '<div><h2>תשובות אחרונות</h2><span class="count-chip" id="rowsChip"></span>' +
+    '<div class="sub">טבלה מעודכנת בזמן אמת מהגיליון</div></div>' +
+    '<div class="tools">' +
+    '<select id="sectorFilter" onchange="filterSector=this.value; page=1; renderTable()">' +
+    '<option value="">סינון לפי מגזר</option>' +
+    sectors.map(function (s) { return '<option value="' + esc(s) + '"' + (filterSector === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+    '</select>' +
+    '<input type="date" value="' + filterFrom + '" onchange="filterFrom=this.value; page=1; renderTable()" title="מתאריך">' +
+    '<input type="date" value="' + filterTo + '" onchange="filterTo=this.value; page=1; renderTable()" title="עד תאריך">' +
+    '<button class="btn btn-primary" onclick="exportCsv()">⬇ ייצוא טבלה CSV</button>' +
+    '<button class="btn btn-light" onclick="load()">רענון</button>' +
+    '</div></div><div id="tableRoot"></div></div>';
+
+  document.getElementById('app').innerHTML = html;
+  renderTable();
+}
+
+function filterBySector(s) {
+  filterSector = filterSector === s ? '' : s;
+  page = 1;
+  render();
+  document.getElementById('responsesPanel').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderTable() {
+  var items = filteredRows();
+  var pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  if (page > pages) page = pages;
+  var start = (page - 1) * PAGE_SIZE;
+  var pageItems = items.slice(start, start + PAGE_SIZE);
+  document.getElementById('rowsChip').textContent = items.length + ' תשובות';
+
+  if (!items.length) {
+    document.getElementById('tableRoot').innerHTML =
+      '<div class="empty">אין תשובות להצגה. שתפו את קישור ההפצה והתשובות יופיעו כאן.</div>';
+    return;
+  }
+
+  var html = '<div class="table-wrap"><table><thead><tr>' +
+    '<th>חותמת זמן</th><th>אישור הסכמה</th><th>מגזר</th><th>גיל</th><th>מגדר</th><th>תדירות שימוש ב-AI</th><th></th>' +
+    '</tr></thead><tbody>';
+  pageItems.forEach(function (item) {
+    var row = item.row;
+    var meta = SECTOR_META[row[COL.sector]] || { chip: 'chip-freq' };
+    var genderIcon = row[COL.gender] === 'אישה' ? ' ♀' : row[COL.gender] === 'גבר' ? ' ♂' : '';
+    html += '<tr>' +
+      '<td dir="ltr" style="text-align:right">🕐 ' + esc(row[COL.time]) + '</td>' +
+      '<td>' + (row[COL.consent] === 'כן' ? '<span class="approved">✓ אושר</span>' : esc(row[COL.consent])) + '</td>' +
+      '<td><span class="chip ' + meta.chip + '">' + esc(row[COL.sector]) + '</span></td>' +
+      '<td>' + esc(row[COL.age]) + '</td>' +
+      '<td>' + esc(row[COL.gender]) + genderIcon + '</td>' +
+      '<td><span class="chip chip-freq">' + esc(row[COL.frequency]) + '</span></td>' +
+      '<td><button class="icon-btn" title="צפייה בתשובה המלאה" onclick="viewRow(' + item.index + ')">👁</button>' +
+      '<button class="icon-btn del" title="מחיקת שורה" onclick="delRow(' + item.index + ')">🗑</button></td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  html += '<div class="pager"><span>מציג ' + (start + 1) + '–' + (start + pageItems.length) + ' מתוך ' + items.length + ' תשובות</span><div class="pages">';
+  html += '<button onclick="goPage(' + (page - 1) + ')" ' + (page === 1 ? 'disabled' : '') + '>›</button>';
+  for (var p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - page) <= 1) {
+      html += '<button class="' + (p === page ? 'active' : '') + '" onclick="goPage(' + p + ')">' + p + '</button>';
+    } else if (Math.abs(p - page) === 2) {
+      html += '<button disabled>…</button>';
+    }
+  }
+  html += '<button onclick="goPage(' + (page + 1) + ')" ' + (page === pages ? 'disabled' : '') + '>‹</button>';
+  html += '</div></div>';
+
+  document.getElementById('tableRoot').innerHTML = html;
+}
+
+function goPage(p) {
+  var pages = Math.max(1, Math.ceil(filteredRows().length / PAGE_SIZE));
+  page = Math.min(Math.max(1, p), pages);
+  renderTable();
+}
+
+function viewRow(index) {
+  var row = data.rows[index];
+  var html = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">' +
+    '<h3>תשובה מלאה · ' + esc(row[COL.time]) + '</h3><dl class="kv">';
+  data.headers.forEach(function (h, i) {
+    html += '<dt>' + esc(h) + '</dt><dd>' + esc(row[i] || '—') + '</dd>';
+  });
+  html += '</dl><div style="margin-top:22px;text-align:left">' +
+    '<button class="btn btn-light" onclick="closeModal()">סגירה</button></div></div></div>';
+  document.getElementById('modalRoot').innerHTML = html;
+}
+function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+
+function delRow(index) {
+  if (!confirm('למחוק את שורת התשובה הזו? אי אפשר לשחזר.')) return;
+  callServer({ action: 'deleteRow', key: adminKey, index: index, time: data.rows[index][COL.time] },
+    function (res) {
+      if (res.ok) { load(); return; }
+      if (res.reason === 'row_changed') { alert('הטבלה השתנתה בינתיים ולכן לא נמחק דבר. הנתונים נטענים מחדש.'); load(); return; }
+      alert('המחיקה נכשלה.');
+    },
+    function () { alert('המחיקה נכשלה.'); });
+}
+
+function exportCsv() {
+  if (!data) return;
+  var lines = [data.headers].concat(data.rows).map(function (row) {
+    return row.map(function (cell) {
+      var s = String(cell == null ? '' : cell);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(',');
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'survey-responses.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
