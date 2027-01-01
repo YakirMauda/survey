@@ -73,6 +73,35 @@
   .intro .consent li::before { flex-basis: 18px; width: 18px; height: 18px; font-size: 11px; }
   .intro .btn-primary { padding: 10px; position: sticky; bottom: 10px; box-shadow: 0 0 0 8px rgba(255,255,255,.95); }
   .intro .footer-note { margin-top: 12px; font-size: 12.5px; }
+  /* טלפון עם מספיק גובה: טקסט גדול יותר, והכרטיס נמתח לגובה המסך */
+  @media (min-width: 380px) and (max-width: 600px) and (min-height: 720px) {
+    .intro .wrap { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+    .intro #app { flex: 1; display: flex; }
+    .intro .card { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; }
+    .intro .hero-icon svg { width: 92px; height: 68px; }
+    .intro h1 { font-size: 28px; }
+    .intro .subtitle { font-size: 16.5px; }
+    .intro .meta { font-size: 14.5px; }
+    .intro .intro-text { font-size: 15.5px; }
+    .intro .consent li { font-size: 14.5px; }
+    .intro .consent li::before { flex-basis: 20px; width: 20px; height: 20px; font-size: 12px; }
+    .intro .btn-primary { flex: none; padding: 13px 10px; }
+    .intro .footer-note { font-size: 13px; }
+  }
+  /* טלפון גבוה במיוחד */
+  @media (min-width: 380px) and (max-width: 600px) and (min-height: 810px) {
+    .intro .hero-icon svg { width: 112px; height: 83px; }
+    .intro h1 { font-size: 30px; }
+    .intro .subtitle { font-size: 17px; }
+    .intro .intro-text { font-size: 16.5px; line-height: 1.55; }
+    .intro .consent { padding: 10px 12px; }
+    .intro .consent li { padding: 6px 0; }
+    .intro .btn-primary { padding: 15px 10px; }
+  }
+  /* טלפון צר: הכפתור נשאר בשורה אחת */
+  @media (max-width: 379px) {
+    .intro .btn-primary { font-size: 4.2vw; padding: 10px 6px; white-space: nowrap; }
+  }
   /* מסך מחשב גבוה: יש מקום לטקסט גדול יותר */
   @media (min-width: 700px) and (min-height: 800px) {
     .intro .wrap { padding-top: 24px; }
