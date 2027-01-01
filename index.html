@@ -134,16 +134,34 @@ try {
   var saved = localStorage.getItem('survey-progress');
   if (saved) state = JSON.parse(saved);
   if (state.step === -2) state.step = 0; // מסך "המכסה התמלאה" לא נשמר בין טעינות
+  if (state.step >= QUESTIONS.length) state.step = QUESTIONS.length - 1; // רענון באמצע שליחה לא שולח שוב לבד
 } catch (e) {}
 
 var advanceTimer = null;    // מעבר אוטומטי אחד בלבד, גם בלחיצה כפולה
 var checkingQuota = false;
+var submitting = false;
 function scheduleNext() { clearTimeout(advanceTimer); advanceTimer = setTimeout(next, 350); }
 
 function save() { try { localStorage.setItem('survey-progress', JSON.stringify(state)); } catch (e) {} }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
+// כפתור "אחורה" של הדפדפן/הטלפון חוזר שאלה אחת במקום לצאת מהשאלון
+function guardHistory() {
+  if (state.step !== -1 && !(history.state && history.state.survey)) history.pushState({ survey: 1 }, '');
+}
+window.addEventListener('popstate', function (e) {
+  if (e.state && e.state.survey) return;
+  if (state.step === -1 || state.step === 998) { history.back(); return; }
+  if (submitting) { guardHistory(); return; }
+  back();
+});
+// Enter בשדה של שורה אחת (כולל מקלדת הטלפון) = המשך
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); next(); }
+});
+
 function render() {
+  guardHistory();
   var app = document.getElementById('app');
   var total = QUESTIONS.length;
   var pct = state.step < 0 ? 0 : state.step >= total ? 100 : Math.round((state.step / total) * 100);
@@ -213,7 +231,7 @@ function questionHtml(q) {
     html += '<textarea placeholder="כתבו כאן..." oninput="setVal(this.value)">' + esc(val || '') + '</textarea>';
   }
   html += '<div class="error" id="err"></div><div class="nav">';
-  if (state.step > 0) html += '<button class="btn btn-back" onclick="back()">חזרה</button>';
+  html += '<button class="btn btn-back" onclick="back()">חזרה</button>';
   var last = state.step === QUESTIONS.length - 1;
   html += '<button class="btn btn-primary" id="nextBtn" onclick="next()">' + (last ? 'שליחה' : 'המשך') + '</button></div></div>';
   return html;
@@ -296,6 +314,7 @@ function next() {
     checkingQuota = true;
     var proceed = function (full) {
       checkingQuota = false;
+      if (state.step !== 0) return; // המשיב חזר למסך הפתיחה בזמן הבדיקה
       if (state.answers.sector !== sector) { next(); return; } // המגזר הוחלף בזמן הבדיקה
       if (full) { showQuotaFull(); return; }
       state.sectorChecked = sector; state.step++; save(); render();
@@ -308,9 +327,19 @@ function next() {
   state.step++; save(); render();
   window.scrollTo(0, 0);
 }
-function back() { clearTimeout(advanceTimer); if (state.step > 0) { state.step--; save(); render(); } }
+function back() {
+  clearTimeout(advanceTimer);
+  if (submitting) return;
+  if (state.step === -2) state.step = 0;
+  else if (state.step >= 0 && state.step <= QUESTIONS.length) state.step--;
+  else return;
+  save(); render();
+  window.scrollTo(0, 0);
+}
 
 function submit() {
+  if (submitting) return;
+  submitting = true;
   document.getElementById('app').innerHTML =
     '<div class="card center"><div class="spinner"></div><p>שולח את התשובות...</p></div>';
   var answers = {};
@@ -327,6 +356,7 @@ function submit() {
   callServer(
     { action: 'submit', data: { sector: state.answers.sector, consent: state.consent, consentAt: state.consentAt, answers: answers } },
     function (res) {
+      submitting = false;
       if (res.ok) {
         try { localStorage.removeItem('survey-progress'); } catch (e) {}
         state.step = 998; render();
@@ -337,6 +367,7 @@ function submit() {
     submitError);
 }
 function submitError() {
+  submitting = false;
   document.getElementById('app').innerHTML =
     '<div class="card center"><div class="big-icon">⚠️</div><h1>משהו השתבש בשליחה</h1>' +
     '<p style="margin:12px 0 20px">התשובות שלך נשמרו במכשיר. אפשר לנסות שוב.</p>' +
