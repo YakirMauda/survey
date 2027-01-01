@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלון מחקר: רלוונטיות האדם בעבודה עתירת AI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(180deg,#eef7f6 0%,#f7fafa 320px,#f4f7f7 100%); color: #12262b; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 48px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b7f7f; margin-bottom: 8px; }
+  .top-row b { color: #33595a; }
+  .progress-track { height: 7px; background: #dce8e8; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,#14a3a2,#0e7c7b); border-radius: 99px; transition: width .35s ease; width: 0%; }
+  .card { background: #fff; border: 1px solid #e6efef; border-radius: 24px; padding: 30px 24px; box-shadow: 0 10px 34px rgba(14,124,123,.09); animation: fade .3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none;} }
+  .hero { text-align: center; padding: 6px 0 2px; }
+  .hero-icon { margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
+  h1 { font-size: 32px; line-height: 1.3; font-weight: 800; text-align: center; }
+  h1 .ai { color: #0e9a98; }
+  .title-line { width: 54px; height: 4px; border-radius: 99px; background: #14a3a2; margin: 14px auto; }
+  .subtitle { color: #47605f; font-size: 17px; line-height: 1.55; text-align: center; margin-bottom: 18px; }
+  .meta { display: flex; justify-content: center; gap: 8px; background: #e6f4f3; color: #0b6b6a; border-radius: 14px; padding: 12px 16px; font-size: 15px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+  .intro-text { line-height: 1.65; color: #33484a; margin-bottom: 18px; text-align: center; font-size: 15.5px; }
+  .consent { border: 1px solid #e6efef; border-radius: 18px; padding: 6px 18px; margin-bottom: 22px; background: #fff; }
+  .consent li { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 16px; border-bottom: 1px solid #eef3f3; }
+  .consent li:last-child { border-bottom: none; }
+  .consent li::before { content: '✓'; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: #d9f2ec; color: #0e7c7b; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .q-kicker { font-size: 13px; font-weight: 800; color: #0e9a98; margin-bottom: 8px; }
+  .q-title { font-size: 22px; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
+  .q-hint { color: #6b7f7f; font-size: 14px; margin-bottom: 16px; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .opt { border: 2px solid #e2ecec; background: #fff; border-radius: 16px; padding: 15px 17px; font-size: 16px; text-align: right; cursor: pointer; transition: all .15s; font-family: inherit; display: flex; align-items: center; gap: 12px; }
+  .opt::before { content: ''; flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #c4d8d8; transition: all .15s; }
+  .opt:hover { border-color: #14a3a2; }
+  .opt.selected { border-color: #0e7c7b; background: #e9f5f4; font-weight: 700; }
+  .opt.selected::before { background: #0e7c7b; border-color: #0e7c7b; box-shadow: inset 0 0 0 3px #fff; }
+  .scale { display: flex; gap: 8px; margin-top: 20px; direction: ltr; }
+  .scale button { flex: 1; height: 58px; font-size: 20px; font-weight: 800; border: 2px solid #e2ecec; background: #fff; border-radius: 16px; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .scale button:hover { border-color: #14a3a2; }
+  .scale button.selected { background: linear-gradient(135deg,#14a3a2,#0e7c7b); color: #fff; border-color: #0e7c7b; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(14,124,123,.25); }
+  .scale-captions { display: flex; justify-content: space-between; font-size: 13px; color: #6b7f7f; margin-top: 9px; }
+  input[type=number], input[type=text], textarea { width: 100%; border: 2px solid #e2ecec; border-radius: 16px; padding: 15px 17px; font-size: 17px; font-family: inherit; margin-top: 14px; background: #fbfdfd; }
+  textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
+  input:focus, textarea:focus { outline: none; border-color: #14a3a2; background: #fff; }
+  .nav { display: flex; gap: 10px; margin-top: 26px; }
+  .btn { flex: 1; padding: 17px; font-size: 17px; font-weight: 800; border-radius: 16px; border: none; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .btn-primary { background: linear-gradient(135deg,#15b8b5,#0e7c7b); color: #fff; box-shadow: 0 8px 22px rgba(14,124,123,.28); }
+  .btn-primary:active { transform: scale(.99); }
+  .btn-primary:disabled { background: #b9d4d3; box-shadow: none; cursor: not-allowed; }
+  .btn-back { background: #eef3f3; color: #47605f; flex: 0 0 110px; }
+  .footer-note { text-align: center; color: #6b7f7f; font-size: 13.5px; margin-top: 16px; }
+  .center { text-align: center; }
+  .big-icon { font-size: 58px; margin-bottom: 14px; }
+  .error { color: #b3261e; font-size: 14px; margin-top: 12px; min-height: 18px; }
+  .spinner { width: 44px; height: 44px; border: 4px solid #dce8e8; border-top-color: #0e7c7b; border-radius: 50%; margin: 24px auto; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row"><b>שאלון מחקר</b><span id="progressLabel"></span></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div id="app"></div>
+</div>
+
+<script>
+// כתובת ה-Web App של Apps Script (שרת בלבד: בדיקת מכסה ושמירה לגיליון)
+var API_URL = 'https://script.google.com/macros/s/AKfycbzbqGHOH7HtA-OuIBRO9aLOBEqr7ZanONZvKeSjHOh3vTROVCnpJ7E_XfjYZOFnqSC-MA/exec';
+
+// text/plain הוא "בקשה פשוטה", ולכן הדפדפן לא שולח preflight (OPTIONS), ש-Apps Script לא תומך בו.
+function callServer(payload, onSuccess, onFailure) {
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+    credentials: 'omit'
+  }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (res) {
+    if (!res || res.error) throw new Error((res && res.error) || 'empty response');
+    return res;
+  }).then(onSuccess, onFailure);
+}
+
+var LIKERT = [
+  'אני חושש/ת שחלק משמעותי מהמשימות שלי יבוצע בשנים הקרובות על ידי AI',
+  'אני מרגיש/ה שהערך הייחודי שלי בעבודה הולך ופוחת ככל שה-AI משתפר',
+  'אני בטוח/ה שהתפקיד שלי יהיה נחוץ גם בעוד חמש שנים',
+  'אני מרגיש בטוח/ה שהממונה עליי יודע מהו הערך המוסף אותו אני מביא לתפקיד',
+  'אני חש/ה בטוח/ה במקום עבודתי מבחינה תעסוקתית',
+  'אני יודע/ת לזהות באילו משימות אפשר לסמוך על ה-AI ובאילו לא',
+  'אני בודק/ת את התוצרים של ה-AI לפני שאני משתמש/ת בהם',
+  'כשה-AI מציג תשובה משכנעת, קשה לי לערער עליה',
+  'העבודה עם AI מאפשרת לי ללמוד מהר דברים שבעבר דרשו שנים של ניסיון',
+  'בארגון שלי לעובדים חדשים יש פחות הזדמנויות ללמוד את המקצוע מהיסודות',
+  'אני חושש/ת שהידע שצברתי לאורך השנים הופך לנחלת כולם בזכות ה-AI',
+  'יש בעבודה שלי היבטים שאני משוכנע/ת שרק אדם יכול לבצע',
+  'הארגון שלי מגדיר במפורש אילו החלטות נשארות בידי בני אדם',
+  'אני משקיע/ה מאמץ מכוון לפתח כישורים שה-AI אינו מחליף'
+];
+
+var QUESTIONS = [
+  { id:'sector', type:'single', title:'באיזה מגזר את/ה עובד/ת?', options:['הייטק','ביטחוני','חינוכי'] },
+  { id:'age', type:'number', title:'גיל (בשנים)', min:16, max:99 },
+  { id:'gender', type:'single', title:'מגדר', options:['גבר','אישה','מעדיף/ה לא לציין'] },
+  { id:'education', type:'single', title:'השכלה', options:['תיכונית','על-תיכונית','תואר ראשון','תואר שני','תואר שלישי'] },
+  { id:'country', type:'single', title:'מדינת העבודה', options:['ישראל','ארצות הברית','גרמניה','יפן','הודו','אחר'] },
+  { id:'orgSize', type:'single', title:'מספר העובדים בארגון', options:['עד 50','51–250','251–1,000','יותר מ-1,000'] },
+  { id:'role', type:'single', title:'התפקיד שלך', options:['עובד/ת ללא כפיפים תחתיך','ראש/ת צוות','מנהל/ת ביניים','מנהל/ת בכיר/ה'] },
+  { id:'seniorityTotal', type:'number', title:'ותק בשוק העבודה (בשנים)', min:0, max:60 },
+  { id:'seniorityOrg', type:'number', title:'ותק בארגון הנוכחי (בשנים)', min:0, max:60 },
+  { id:'workMode', type:'single', title:'אופן העבודה העיקרי', options:['במשרד','היברידי','מרחוק','עבודה מרחוק תוך מעבר בין מדינות (נוודות דיגיטלית)','אחר'] },
+  { id:'aiFrequency', type:'single', title:'באיזו תדירות את/ה משתמש/ת בכלי AI בעבודה?', options:['אף פעם','פעם בחודש או פחות','כמה פעמים בחודש','כמה פעמים בשבוע','כל יום','רוב שעות היום'] },
+  { id:'aiTools', type:'multi', title:'באילו כלים את/ה משתמש/ת?', hint:'אפשר לסמן כמה תשובות', options:['צ׳אטבוטים כלליים (כמו ChatGPT, Claude, Gemini)','כלי AI מובנים בתוכנות העבודה','סוכני AI שמבצעים משימות באופן עצמאי','מערכות אלגוריתמיות לתזמון, להקצאת משימות או להערכה','כלים ייעודיים לתחום שלי','אחר'] },
+  { id:'aiPurposes', type:'multi', title:'לאילו מטרות בעיקר?', hint:'אפשר לסמן כמה תשובות', options:['כתיבה ועריכה','חיפוש וסיכום מידע','ניתוח נתונים','קבלת החלטות','תקשורת עם לקוחות או עובדים','רעיונות ויצירתיות','אחר'] },
+  { id:'aiInitiative', type:'single', title:'השימוש שלך ב-AI הוא בעיקר:', options:['ביוזמתי','בהנחיית הארגון','גם וגם'] },
+  { id:'aiPolicy', type:'single', title:'האם לארגון שלך יש מדיניות כתובה לשימוש ב-AI?', options:['כן','לא','לא יודע/ת'] },
+  { id:'aiWorkStyle', type:'single', title:'איזה משפט מתאר הכי טוב את העבודה שלך עם AI כיום?', options:['אני לא עובד/ת עם AI','אני נעזר/ת ב-AI לעיתים, לשאלה או למשימה נקודתית','ה-AI מכין טיוטות או המלצות, ואני מחליט/ה ומבצע/ת','ה-AI מבצע חלקים מהמשימה, ואני מפקח/ת על התהליך','ה-AI מבצע משימות שלמות, ואני בודק/ת את התוצאה בדיעבד','ה-AI פועל ומחליט באופן עצמאי בחלק מהתהליכים, בלי מעורבות שלי'] }
+];
+LIKERT.forEach(function (text, i) {
+  QUESTIONS.push({ id:'likert' + (i + 1), type:'scale', title:text, hint:'סמנו את מידת ההסכמה שלכם' });
+});
+QUESTIONS.push(
+  { id:'open1', type:'open', title:'תאר/י משימה אחת בעבודה שלך שהעברת ל-AI. מה הרווחת מכך, ומה, אם בכלל, הפסדת?', hint:'אפשר לתאר מקרה או דוגמה אישית.' },
+  { id:'open2', type:'open', title:'מה לדעתך יהיה, בעוד חמש שנים, הדבר שרק את/ה כאדם תוכל/י לתרום לארגון?' },
+  { id:'open3', type:'open', title:'ספר/י על רגע שבו הרגשת שהעבודה עם AI חיזקה את הרלוונטיות שלך, או דווקא ערערה אותה.' }
+);
+
+var state = { step: -1, answers: {}, consent: false, consentAt: null, sectorChecked: false };
+try {
+  var saved = localStorage.getItem('survey-progress');
+  if (saved) state = JSON.parse(saved);
+} catch (e) {}
+
+function save() { try { localStorage.setItem('survey-progress', JSON.stringify(state)); } catch (e) {} }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function render() {
+  var app = document.getElementById('app');
+  var total = QUESTIONS.length;
+  var pct = state.step < 0 ? 0 : state.step >= total ? 100 : Math.round((state.step / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent =
+    state.step >= 0 && state.step < total ? 'שאלה ' + (state.step + 1) + ' מתוך ' + total + ' · ' + pct + '%' : pct + '%';
+  if (state.step === 998) { app.innerHTML = doneHtml('תודה על מילוי השאלון', 'התשובות שלך נשלחו בהצלחה. תודה רבה על ההשתתפות!'); return; }
+  if (state.step === -2) { app.innerHTML = doneHtml('המכסה למגזר זה התמלאה', 'תודה רבה על הנכונות להשתתף. כבר אספנו מספיק תשובות מהמגזר שלך, ולכן השאלון נסגר עבורו.'); return; }
+  if (state.step === -1) { app.innerHTML = introHtml(); return; }
+  if (state.step >= total) { submit(); return; }
+  app.innerHTML = questionHtml(QUESTIONS[state.step]);
+  var input = app.querySelector('input, textarea');
+  if (input) input.focus();
+}
+
+function introHtml() {
+  return '<div class="card"><div class="hero">' +
+    '<div class="hero-icon"><svg width="130" height="96" viewBox="0 0 130 96" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="65" cy="46" r="42" fill="#e3f4f3"/><g stroke="#0e9a98" stroke-width="2.4" stroke-linecap="round"><rect x="18" y="34" width="34" height="34" rx="7" fill="#fff"/><rect x="29" y="45" width="12" height="12" rx="3"/><path d="M26 34v-7M35 34v-7M44 34v-7M26 68v7M35 68v7M44 68v7M18 42h-7M18 51h-7M18 60h-7M52 42h7M52 51h7M52 60h7"/></g><circle cx="88" cy="34" r="13" fill="#35c4c0" stroke="#12262b" stroke-width="2.4"/><path d="M64 78c3-15 13-22 24-22s21 7 24 22" stroke="#12262b" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M62 22l2.2 5.8L70 30l-5.8 2.2L62 38l-2.2-5.8L54 30l5.8-2.2z" fill="#35c4c0"/></svg></div>' +
+    '<h1>רלוונטיות האדם<br>בעבודה עתירת <span class="ai">AI</span></h1>' +
+    '<div class="title-line"></div>' +
+    '<div class="subtitle">תחושת איום, שיקול דעת, למידה<br>ומה שנשאר אנושי בעבודה</div>' +
+    '<div class="meta">🛡️ זמן מענה כ-8 דקות · 🕐 אנונימי לחלוטין</div></div>' +
+    '<p class="intro-text">אנו עורכים מחקר על האופן שבו עובדים ומנהלים חווים את מקומם בעבודה בעידן הבינה המלאכותית. אין תשובות נכונות או לא נכונות, חשובה לנו החוויה האישית שלך.</p>' +
+    '<ul class="consent">' +
+    '<li>ההשתתפות וולונטרית</li>' +
+    '<li>אפשר להפסיק בכל שלב</li>' +
+    '<li>לא נאסף שום פרט מזהה</li>' +
+    '<li>הנתונים ינותחו ברמה קבוצתית בלבד</li>' +
+    '<li>אין תמורה כספית</li>' +
+    '</ul>' +
+    '<button class="btn btn-primary" style="width:100%" onclick="startSurvey()">קראתי, אני מאשר/ת ומתחיל/ה <span style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);align-items:center;justify-content:center;margin-right:10px;vertical-align:middle">←</span></button>' +
+    '<div class="footer-note">🔒 התשובות נשמרות באופן אנונימי ומאובטח</div>' +
+    '</div>';
+}
+
+function startSurvey() {
+  state.consent = true;
+  state.consentAt = new Date().toISOString();
+  state.step = 0;
+  save(); render();
+}
+
+function questionHtml(q) {
+  var val = state.answers[q.id];
+  var html = '<div class="card"><div class="q-kicker">שאלה ' + (state.step + 1) + ' מתוך ' + QUESTIONS.length + '</div><div class="q-title">' + esc(q.title) + '</div>';
+  if (q.hint) html += '<div class="q-hint">' + esc(q.hint) + '</div>';
+  if (q.type === 'single' || q.type === 'multi') {
+    html += '<div class="options">';
+    q.options.forEach(function (opt) {
+      var selected = q.type === 'multi' ? (val || []).indexOf(opt) > -1 : val === opt;
+      html += '<button class="opt' + (selected ? ' selected' : '') + '" onclick="pick(this.dataset.v, this)" data-v="' + esc(opt) + '">' + esc(opt) + '</button>';
+    });
+    html += '</div>';
+    var hasOther = q.type === 'multi' ? (val || []).indexOf('אחר') > -1 : val === 'אחר';
+    if (hasOther) {
+      html += '<input type="text" placeholder="פרט/י כאן..." value="' + esc(state.answers[q.id + 'Other'] || '') + '" oninput="setOther(this.value)" style="width:100%;border:2px solid #dce8e8;border-radius:14px;padding:14px 16px;font-size:16px;font-family:inherit;margin-top:12px">';
+    }
+  } else if (q.type === 'scale') {
+    html += '<div class="scale">';
+    for (var i = 1; i <= 6; i++) {
+      html += '<button class="' + (val === i ? 'selected' : '') + '" onclick="pickScale(' + i + ', this)">' + i + '</button>';
+    }
+    html += '</div><div class="scale-captions"><span>מסכים/ה מאוד</span><span>כלל לא מסכים/ה</span></div>';
+  } else if (q.type === 'number') {
+    html += '<input type="number" inputmode="numeric" min="' + q.min + '" max="' + q.max + '" value="' + (val != null ? val : '') + '" oninput="setVal(this.value)">';
+  } else if (q.type === 'open') {
+    html += '<textarea placeholder="כתבו כאן..." oninput="setVal(this.value)">' + esc(val || '') + '</textarea>';
+  }
+  html += '<div class="error" id="err"></div><div class="nav">';
+  if (state.step > 0) html += '<button class="btn btn-back" onclick="back()">חזרה</button>';
+  var last = state.step === QUESTIONS.length - 1;
+  html += '<button class="btn btn-primary" id="nextBtn" onclick="next()">' + (last ? 'שליחה' : 'המשך') + '</button></div></div>';
+  return html;
+}
+
+function currentQ() { return QUESTIONS[state.step]; }
+function pick(value, el) {
+  var q = currentQ();
+  if (q.type === 'multi') {
+    var arr = state.answers[q.id] || [];
+    var idx = arr.indexOf(value);
+    if (idx > -1) arr.splice(idx, 1); else arr.push(value);
+    state.answers[q.id] = arr;
+    save();
+    if (value === 'אחר') { render(); }
+    else if (el) { el.classList.toggle('selected'); }
+  } else {
+    state.answers[q.id] = value;
+    save();
+    if (value === 'אחר') { render(); }
+    else if (el) {
+      var opts = el.parentNode.querySelectorAll('.opt');
+      for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+      el.classList.add('selected');
+      setTimeout(next, 350);
+    }
+  }
+}
+function pickScale(n, el) {
+  state.answers[currentQ().id] = n; save();
+  if (el) {
+    var btns = el.parentNode.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+    el.classList.add('selected');
+    setTimeout(next, 350);
+  }
+}
+function setVal(v) { state.answers[currentQ().id] = v; save(); }
+function setOther(v) { state.answers[currentQ().id + 'Other'] = v; save(); }
+
+function valid() {
+  var q = currentQ(), val = state.answers[q.id];
+  if (q.type === 'open') return true;
+  if (q.type === 'multi') return (val || []).length > 0;
+  if (q.type === 'number') {
+    var n = Number(val);
+    return val !== '' && val != null && !isNaN(n) && n >= q.min && n <= q.max;
+  }
+  return val != null && val !== '';
+}
+
+function next() {
+  if (!valid()) {
+    document.getElementById('err').textContent = 'נא למלא את השאלה לפני שממשיכים.';
+    return;
+  }
+  var q = currentQ();
+  if (q.id === 'sector' && !state.sectorChecked) {
+    var btn = document.getElementById('nextBtn');
+    btn.disabled = true; btn.textContent = 'בודק...';
+    callServer({ action: 'checkQuota', sector: state.answers.sector },
+      function (res) {
+        if (res.full) { state.step = -2; save(); render(); }
+        else { state.sectorChecked = true; state.step++; save(); render(); }
+      },
+      function () { state.sectorChecked = true; state.step++; save(); render(); });
+    return;
+  }
+  state.step++; save(); render();
+  window.scrollTo(0, 0);
+}
+function back() { if (state.step > 0) { state.step--; save(); render(); } }
+
+function submit() {
+  document.getElementById('app').innerHTML =
+    '<div class="card center"><div class="spinner"></div><p>שולח את התשובות...</p></div>';
+  var answers = {};
+  Object.keys(state.answers).forEach(function (k) {
+    if (k === 'sector' || /Other$/.test(k)) return;
+    var v = state.answers[k];
+    var other = state.answers[k + 'Other'];
+    if (other) {
+      if (Array.isArray(v)) v = v.map(function (x) { return x === 'אחר' ? 'אחר: ' + other : x; });
+      else if (v === 'אחר') v = 'אחר: ' + other;
+    }
+    answers[k] = v;
+  });
+  callServer(
+    { action: 'submit', data: { sector: state.answers.sector, consent: state.consent, consentAt: state.consentAt, answers: answers } },
+    function (res) {
+      if (res.ok) {
+        try { localStorage.removeItem('survey-progress'); } catch (e) {}
+        state.step = 998; render();
+      } else if (res.reason === 'quota_full') {
+        state.step = -2; render();
+      } else { submitError(); }
+    },
+    submitError);
+}
+function submitError() {
+  document.getElementById('app').innerHTML =
+    '<div class="card center"><div class="big-icon">⚠️</div><h1>משהו השתבש בשליחה</h1>' +
+    '<p style="margin:12px 0 20px">התשובות שלך נשמרו במכשיר. אפשר לנסות שוב.</p>' +
+    '<button class="btn btn-primary" style="width:100%" onclick="submit()">נסו שוב</button></div>';
+}
+function doneHtml(title, text) {
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = '';
+  return '<div class="card center"><div class="big-icon">🙏</div><h1>' + title + '</h1>' +
+    '<p style="margin-top:12px;line-height:1.6">' + text + '</p></div>';
+}
+
+render();
+</script>
+</body>
+</html>
