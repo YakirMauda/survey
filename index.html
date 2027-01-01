@@ -260,6 +260,8 @@ function introHtml() {
 }
 
 function startSurvey() {
+  // התחלה ממסך הפתיחה פותחת תמיד שאלון נקי
+  state.answers = {}; state.sectorChecked = false;
   state.consent = true;
   state.consentAt = new Date().toISOString();
   state.step = 0;
@@ -377,6 +379,7 @@ function next() {
     var proceed = function (full) {
       checkingQuota = false;
       if (state.step !== 0) return; // המשיב חזר למסך הפתיחה בזמן הבדיקה
+      if (!state.answers.sector) return; // השאלון התחיל מחדש בזמן הבדיקה
       if (state.answers.sector !== sector) { next(); return; } // המגזר הוחלף בזמן הבדיקה
       if (full) { showQuotaFull(); return; }
       state.sectorChecked = sector; state.step++; save(); render();
