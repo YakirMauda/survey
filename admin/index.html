@@ -115,6 +115,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzbqGHOH7HtA-OuIBRO9aLOBE
 // המפתח לא כתוב בקוד. הוא מוזן בכניסה, נשמר בדפדפן הזה בלבד ונבדק בשרת.
 var KEY_STORE = 'survey-admin-key';
 var adminKey = '';
+var LOCKED_MSG = 'הכניסה חסומה ל-10 דקות בגלל ניסיונות שגויים רבים.';
 try { adminKey = localStorage.getItem(KEY_STORE) || ''; } catch (e) {}
 
 function callServer(payload, onSuccess, onFailure) {
@@ -170,6 +171,14 @@ function load() {
   callServer({ action: 'adminData', key: adminKey },
     function (res) {
       if (res.reason === 'bad_key') { showLogin('המפתח שגוי.'); return; }
+      if (res.reason === 'locked') {
+        if (data) return; // מי שכבר מחובר ממשיך לראות את הנתונים האחרונים
+        var saved = null;
+        try { saved = localStorage.getItem(KEY_STORE); } catch (e) {}
+        if (saved) document.getElementById('app').innerHTML = '<div class="empty">' + LOCKED_MSG + ' הדף ינסה שוב לבד.</div>';
+        else showLogin(LOCKED_MSG);
+        return;
+      }
       if (!res.ok) { document.getElementById('app').innerHTML = '<div class="empty">שגיאה בטעינת הנתונים.</div>'; return; }
       try { localStorage.setItem(KEY_STORE, adminKey); } catch (e) {}
       data = res;
@@ -331,7 +340,7 @@ function delRow(index) {
     function (res) {
       if (res.ok) { load(); return; }
       if (res.reason === 'row_changed') { alert('הטבלה השתנתה בינתיים ולכן לא נמחק דבר. הנתונים נטענים מחדש.'); load(); return; }
-      alert('המחיקה נכשלה.');
+      alert(res.reason === 'locked' ? LOCKED_MSG + ' לא נמחק דבר.' : 'המחיקה נכשלה.');
     },
     function () { alert('המחיקה נכשלה.'); });
 }
