@@ -133,10 +133,15 @@ var state = { step: -1, answers: {}, consent: false, consentAt: null, sectorChec
 try {
   var saved = localStorage.getItem('survey-progress');
   if (saved) state = JSON.parse(saved);
+  if (state.step === -2) state.step = 0; // מסך "המכסה התמלאה" לא נשמר בין טעינות
 } catch (e) {}
 
+var advanceTimer = null;    // מעבר אוטומטי אחד בלבד, גם בלחיצה כפולה
+var checkingQuota = false;
+function scheduleNext() { clearTimeout(advanceTimer); advanceTimer = setTimeout(next, 350); }
+
 function save() { try { localStorage.setItem('survey-progress', JSON.stringify(state)); } catch (e) {} }
-function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
 function render() {
   var app = document.getElementById('app');
@@ -216,6 +221,7 @@ function questionHtml(q) {
 
 function currentQ() { return QUESTIONS[state.step]; }
 function pick(value, el) {
+  clearTimeout(advanceTimer);
   var q = currentQ();
   if (q.type === 'multi') {
     var arr = state.answers[q.id] || [];
@@ -233,7 +239,7 @@ function pick(value, el) {
       var opts = el.parentNode.querySelectorAll('.opt');
       for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
       el.classList.add('selected');
-      setTimeout(next, 350);
+      scheduleNext();
     }
   }
 }
@@ -243,44 +249,66 @@ function pickScale(n, el) {
     var btns = el.parentNode.querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
     el.classList.add('selected');
-    setTimeout(next, 350);
+    scheduleNext();
   }
 }
 function setVal(v) { state.answers[currentQ().id] = v; save(); }
 function setOther(v) { state.answers[currentQ().id + 'Other'] = v; save(); }
 
-function valid() {
+/** מחזיר הודעת שגיאה, או מחרוזת ריקה אם התשובה תקינה */
+function problem() {
+  var missing = 'נא למלא את השאלה לפני שממשיכים.';
   var q = currentQ(), val = state.answers[q.id];
-  if (q.type === 'open') return true;
-  if (q.type === 'multi') return (val || []).length > 0;
+  if (q.type === 'open') return '';
   if (q.type === 'number') {
+    if (val == null || val === '') return missing;
     var n = Number(val);
-    return val !== '' && val != null && !isNaN(n) && n >= q.min && n <= q.max;
+    if (isNaN(n) || n % 1 !== 0 || n < q.min || n > q.max) return 'נא להזין מספר שלם בין ' + q.min + ' ל-' + q.max + '.';
+    if (q.id === 'seniorityTotal' && n > Number(state.answers.age)) return 'הוותק בשוק העבודה לא יכול להיות גדול מהגיל.';
+    if (q.id === 'seniorityOrg' && n > Number(state.answers.seniorityTotal)) return 'הוותק בארגון לא יכול להיות גדול מהוותק בשוק העבודה.';
+    return '';
   }
-  return val != null && val !== '';
+  if (q.type === 'multi' ? !(val || []).length : (val == null || val === '')) return missing;
+  var hasOther = q.type === 'multi' ? val.indexOf('אחר') > -1 : val === 'אחר';
+  if (hasOther && !String(state.answers[q.id + 'Other'] || '').trim()) return 'בחרת "אחר", נא לפרט.';
+  return '';
+}
+
+function showQuotaFull() {
+  // נשמר כחזרה לשאלת המגזר, כדי שרענון לא ישאיר את הדפדפן חסום
+  state.sectorChecked = false; state.step = 0; save();
+  state.step = -2; render();
 }
 
 function next() {
-  if (!valid()) {
-    document.getElementById('err').textContent = 'נא למלא את השאלה לפני שממשיכים.';
+  clearTimeout(advanceTimer);
+  if (checkingQuota || !currentQ()) return;
+  var msg = problem();
+  if (msg) {
+    document.getElementById('err').textContent = msg;
     return;
   }
   var q = currentQ();
-  if (q.id === 'sector' && !state.sectorChecked) {
+  var sector = state.answers.sector;
+  if (q.id === 'sector' && state.sectorChecked !== sector) {
     var btn = document.getElementById('nextBtn');
     btn.disabled = true; btn.textContent = 'בודק...';
-    callServer({ action: 'checkQuota', sector: state.answers.sector },
-      function (res) {
-        if (res.full) { state.step = -2; save(); render(); }
-        else { state.sectorChecked = true; state.step++; save(); render(); }
-      },
-      function () { state.sectorChecked = true; state.step++; save(); render(); });
+    checkingQuota = true;
+    var proceed = function (full) {
+      checkingQuota = false;
+      if (state.answers.sector !== sector) { next(); return; } // המגזר הוחלף בזמן הבדיקה
+      if (full) { showQuotaFull(); return; }
+      state.sectorChecked = sector; state.step++; save(); render();
+    };
+    callServer({ action: 'checkQuota', sector: sector },
+      function (res) { proceed(res.full); },
+      function () { proceed(false); });
     return;
   }
   state.step++; save(); render();
   window.scrollTo(0, 0);
 }
-function back() { if (state.step > 0) { state.step--; save(); render(); } }
+function back() { clearTimeout(advanceTimer); if (state.step > 0) { state.step--; save(); render(); } }
 
 function submit() {
   document.getElementById('app').innerHTML =
@@ -303,7 +331,7 @@ function submit() {
         try { localStorage.removeItem('survey-progress'); } catch (e) {}
         state.step = 998; render();
       } else if (res.reason === 'quota_full') {
-        state.step = -2; render();
+        showQuotaFull();
       } else { submitError(); }
     },
     submitError);
